@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبار ملخص تحضير الحقوق</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #2c3e50);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+        }
+
+        /* شاشة البداية */
+        .start-screen {
+            background: linear-gradient(135deg, #2c3e50, #1a2a6c);
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
+            padding: 50px 30px;
+            text-align: center;
+            animation: fadeIn 1s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .start-screen i {
+            font-size: 80px;
+            color: #3498db;
+            margin-bottom: 20px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .start-screen h1 {
+            color: #fff;
+            font-size: 32px;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .start-screen p {
+            color: #ecf0f1;
+            font-size: 18px;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 18px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+        }
+
+        /* شاشة الاختبار */
+        .quiz-screen {
+            display: none;
+            background: linear-gradient(135deg, #2c3e50, #1a2a6c);
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
+            padding: 40px 30px;
+        }
+
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #3498db;
+        }
+
+        .question-number {
+            background: #3498db;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .score-display {
+            background: #27ae60;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .question-container {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border-left: 5px solid #3498db;
+        }
+
+        .question-text {
+            color: #fff;
+            font-size: 22px;
+            margin-bottom: 25px;
+            line-height: 1.6;
+            text-align: right;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option {
+            background: rgba(255, 255, 255, 0.15);
+            color: #fff;
+            padding: 15px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            text-align: right;
+        }
+
+        .option:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateX(5px);
+        }
+
+        .option.selected {
+            background: rgba(52, 152, 219, 0.4);
+            border-color: #3498db;
+            transform: translateX(5px);
+        }
+
+        .option.correct {
+            background: rgba(46, 204, 113, 0.5);
+            border-color: #27ae60;
+            color: #fff;
+        }
+
+        .option.incorrect {
+            background: rgba(231, 76, 60, 0.5);
+            border-color: #e74c3c;
+            color: #fff;
+        }
+
+        .feedback {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: bold;
+            display: none;
+        }
+
+        .feedback.correct {
+            background: rgba(46, 204, 113, 0.3);
+            color: #27ae60;
+            display: block;
+            animation: slideUp 0.5s ease;
+        }
+
+        .feedback.incorrect {
+            background: rgba(231, 76, 60, 0.3);
+            color: #e74c3c;
+            display: block;
+            animation: slideUp 0.5s ease;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .btn-container {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .btn-next {
+            background: linear-gradient(135deg, #27ae60, #219653);
+            padding: 12px 35px;
+            font-size: 16px;
+        }
+
+        .btn-next:disabled {
+            background: #95a5a6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* شاشة النتائج */
+        .result-screen {
+            display: none;
+            background: linear-gradient(135deg, #2c3e50, #1a2a6c);
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
+            padding: 50px 30px;
+            text-align: center;
+        }
+
+        .result-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+        }
+
+        .result-title {
+            color: #fff;
+            font-size: 32px;
+            margin-bottom: 15px;
+        }
+
+        .result-score {
+            font-size: 48px;
+            font-weight: bold;
+            margin: 20px 0;
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .result-message {
+            color: #ecf0f1;
+            font-size: 20px;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .result-details {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .result-row:last-child {
+            border-bottom: none;
+        }
+
+        .result-label {
+            color: #fff;
+        }
+
+        .result-value {
+            color: #3498db;
+            font-weight: bold;
+        }
+
+        .btn-restart {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: 30px;
+            color: #95a5a6;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            height: 10px;
+            margin-bottom: 20px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #3498db, #2980b9);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .start-screen, .quiz-screen, .result-screen {
+                padding: 30px 20px;
+            }
+
+            .question-text {
+                font-size: 18px;
+            }
+
+            .btn {
+                width: 100%;
+                padding: 12px;
+            }
+
+            .btn-container {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- شاشة البداية -->
+        <div class="start-screen" id="startScreen">
+            <i class="fas fa-balance-scale"></i>
+            <h1>اختبار ملخص تحضير الحقوق</h1>
+            <p>مرحباً بك في اختبار تفاعلي شامل لمادة الحقوق.<br>يتكون الاختبار من 20 سؤالاً (صح وخطأ + اختيار من متعدد).<br>ابدأ الاختبار الآن وختبر معرفتك!</p>
+            <button class="btn" onclick="startQuiz()">
+                <i class="fas fa-play"></i> ابدأ الاختبار
+            </button>
+            <div class="footer">
+                Programmed by: ALI ADNAN
+            </div>
+        </div>
+
+        <!-- شاشة الاختبار -->
+        <div class="quiz-screen" id="quizScreen">
+            <div class="quiz-header">
+                <div class="question-number">السؤال: <span id="currentQuestion">1</span>/<span id="totalQuestions">20</span></div>
+                <div class="score-display">الدرجة: <span id="score">0</span>/<span id="maxScore">20</span></div>
+            </div>
+
+            <div class="progress-container">
+                <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+            </div>
+
+            <div class="question-container">
+                <div class="question-text" id="questionText"></div>
+                <div class="options-container" id="optionsContainer"></div>
+                <div class="feedback" id="feedback"></div>
+            </div>
+
+            <div class="btn-container">
+                <button class="btn btn-next" id="nextBtn" onclick="nextQuestion()" disabled>
+                    <i class="fas fa-arrow-left"></i> السؤال التالي
+                </button>
+            </div>
+
+            <div class="footer">
+                Programmed by: ALI ADNAN
+            </div>
+        </div>
+
+        <!-- شاشة النتائج -->
+        <div class="result-screen" id="resultScreen">
+            <div class="result-icon">
+                <i class="fas fa-trophy" id="resultIcon"></i>
+            </div>
+            <h2 class="result-title">انتهى الاختبار!</h2>
+            <div class="result-score" id="finalScore">0/20</div>
+            <div class="result-message" id="resultMessage"></div>
+
+            <div class="result-details">
+                <div class="result-row">
+                    <span class="result-label">عدد الأسئلة:</span>
+                    <span class="result-value">20</span>
+                </div>
+                <div class="result-row">
+                    <span class="result-label">الإجابات الصحيحة:</span>
+                    <span class="result-value" id="correctAnswers">0</span>
+                </div>
+                <div class="result-row">
+                    <span class="result-label">الإجابات الخاطئة:</span>
+                    <span class="result-value" id="wrongAnswers">0</span>
+                </div>
+                <div class="result-row">
+                    <span class="result-label">النسبة المئوية:</span>
+                    <span class="result-value" id="percentage">0%</span>
+                </div>
+            </div>
+
+            <button class="btn btn-restart" onclick="restartQuiz()">
+                <i class="fas fa-redo"></i> إعادة الاختبار
+            </button>
+
+            <div class="footer">
+                Programmed by: ALI ADNAN
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // الأسئلة
+        const questions = [
+            {
+                question: "نظام الـ CAT هو نظام بيذعتلا ةميرج",
+                type: "truefalse",
+                correctAnswer: "true",
+                options: ["صح", "خطأ"]
+            },
+            {
+                question: "من أنواع بيذعتلا ةميرج: يداملا نكرلا و ةيمسرلا ةفصلا",
+                type: "truefalse",
+                correctAnswer: "true",
+                options: ["صح", "خطأ"]
+            },
+            {
+                question: "بيذعتلا لاعفلأا يشمل اهل مزلاملا وأ ةينوناقلا تابوقعلا",
+                type: "truefalse",
+                correctAnswer: "true",
+                options: ["صح", "خطأ"]
+            },
+            {
+                question: "يسمح بيذعتلا يسفنلا بالغش أثناء الامتحانات",
+                type: "truefalse",
+                correctAnswer: "false",
+                options: ["صح", "خطأ"]
+            },
+            {
+                question: "طورش ةميرجلا تشمل تخا، زاجتحا، وضبق",
+                type: "truefalse",
+                correctAnswer: "true",
+                options: ["صح", "خطأ"]
+            },
+            {
+                question: "تامازتلا لودلا هاجت تشمل اهيلع علاطلاا قح",
+                type: "truefalse",
+                correctAnswer: "true",
+                options: ["صح", "خطأ"]
+            },
+            {
+                question: "ءاغلإ ةناصحلا ةيفيظولا يهدف إلى حماية حقوق الإنسان",
+                type: "truefalse",
+                correctAnswer: "true",
+                options: ["صح", "خطأ"]
+            },
+            {
+                question: "ديدشت تابوقعلا تشمل اق تابوقعلا نون و ةيركسعلا نيناوقلا",
+                type: "truefalse",
+                correctAnswer: "true",
+                options: ["صح", "خطأ"]
+            },
+            {
+                question: "تاهج قيقحتلا ةصصختملا تشمل ءاعدلاا وةددحم تاهجل",
+                type: "truefalse",
+                correctAnswer: "true",
+                options: ["صح", "خطأ"]
+            },
+            {
+                question: "فينج تايقافتا تشمل نييندملاو، ىرسلأا، ىحرجلا",
+                type: "truefalse",
+                correctAnswer: "true",
+                options: ["صح", "خطأ"]
+            },
+            {
+                question: "من يناثلا لوكوتوربلا: باصتغلااو باهرلإاو ةيعامجلا تابوقعلا",
+                type: "truefalse",
+                correctAnswer: "true",
+                options: ["صح", "خطأ"]
+            },
+            {
+                question: "طورش زنترام E LAUS C ARTENS يهدف إلى حماية المدنيين في النزاعات المسلحة",
+                type: "truefalse",
+                correctAnswer: "true",
+                options: ["صح", "خطأ"]
+            },
+            {
+                question: "ما هي أنواع بيذعتلا ةميرج؟",
+                type: "mcq",
+                correctAnswer: "A",
+                options: [
+                    "A. يداملا نكرلا، ةيمسرلا ةفصلا، دصقلا",
+                    "B. فينج، ياهلا",
+                    "C. لولأا لوكوتوربلا، يناثلا لوكوتوربلا",
+                    "D. ءاغلإ، ديدشت"
+                ]
+            },
+            {
+                question: "ما المقصود بـ فينج تايقافتا؟",
+                type: "mcq",
+                correctAnswer: "A",
+                options: [
+                    "A. نييندملاو، ىرسلأا، ىحرجلا",
+                    "B. لاتقلا يف ةمرحملاو ةحومسملا",
+                    "C. باصتغلااو باهرلإا",
+                    "D. تخا وأ، زاجتحا، ضبق"
+                ]
+            },
+            {
+                question: "ما هي مكونات طورش ةميرجلا؟",
+                type: "mcq",
+                correctAnswer: "D",
+                options: [
+                    "A. فينج وياهلا",
+                    "B. اهل مزلاملا وأ ةينوناقلا تابوقعلا",
+                    "C. اق تابوقعلا نون و ةيركسعلا نيناوقلا",
+                    "D. تخا وأ، زاجتحا، ضبق"
+                ]
+            },
+            {
+                question: "ما المقصود بـ ياهلا تايقافتا؟",
+                type: "mcq",
+                correctAnswer: "B",
+                options: [
+                    "A. نييندملاو، ىرسلأا، ىحرجلا",
+                    "B. لاتقلا يف ةمرحملاو ةحومسملا لئاسولا",
+                    "C. باصتغلااو باهرلإا",
+                    "D. تخا وأ، زاجتحا، ضبق"
+                ]
+            },
+            {
+                question: "ما هي محاور مل ةيقارعلا ةينوناقلا ةموظنملا؟",
+                type: "mcq",
+                correctAnswer: "C",
+                options: [
+                    "A. فينج وياهلا فقط",
+                    "B. لولأا لوكوتوربلا فقط",
+                    "C. ءاغلإ ةناصحلا، ديدشت تابوقعلا، تاهج قيقحتلا",
+                    "D. يداملا نكرلا فقط"
+                ]
+            },
+            {
+                question: "ما المقصود بلولأا لوكوتوربلا؟",
+                type: "mcq",
+                correctAnswer: "A",
+                options: [
+                    "A. ىرسأ ةفص اهيلتاقم حنمي امم",
+                    "B. باصتغلااو باهرلإاو ةيعامجلا تابوقعلا",
+                    "C. تخا وأ، زاجتحا، ضبق",
+                    "D. نييندملاو، ىرسلأا، ىحرجلا"
+                ]
+            },
+            {
+                question: "ما هي أهداف اياحضلا معد؟",
+                type: "mcq",
+                correctAnswer: "B",
+                options: [
+                    "A. تخا وأ، زاجتحا، ضبق",
+                    "B. نيجانلل لداعلا ضيوعتلاو يندبلاو يسفنلا ليهأتلا",
+                    "C. فينج وياهلا",
+                    "D. اهل مزلاملا وأ ةينوناقلا تابوقعلا"
+                ]
+            },
+            {
+                question: "ما المقصود بـ طورش زنترام؟",
+                type: "mcq",
+                correctAnswer: "D",
+                options: [
+                    "A. نييندملاو، ىرسلأا، ىحرجلا",
+                    "B. لاتقلا يف ةمرحملاو ةحومسملا",
+                    "C. تخا وأ، زاجتحا، ضبق",
+                    "D. غ لاح يف هنأ ىلع صني أدبم ئدابم"
+                ]
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let userAnswers = [];
+
+        function startQuiz() {
+            document.getElementById('startScreen').style.display = 'none';
+            document.getElementById('quizScreen').style.display = 'block';
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const question = questions[currentQuestionIndex];
+            
+            document.getElementById('currentQuestion').textContent = currentQuestionIndex + 1;
+            document.getElementById('questionText').textContent = question.question;
+            
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'option';
+                optionElement.textContent = option;
+                optionElement.onclick = () => selectOption(optionElement, index);
+                optionsContainer.appendChild(optionElement);
+            });
+            
+            document.getElementById('nextBtn').disabled = true;
+            document.getElementById('feedback').style.display = 'none';
+            document.getElementById('feedback').className = 'feedback';
+            
+            updateProgressBar();
+        }
+
+        function selectOption(element, index) {
+            const options = document.querySelectorAll('.option');
+            options.forEach(opt => opt.classList.remove('selected'));
+            
+            element.classList.add('selected');
+            
+            const question = questions[currentQuestionIndex];
+            const isCorrect = checkAnswer(index, question);
+            
+            if (isCorrect) {
+                element.classList.add('correct');
+                document.getElementById('feedback').textContent = '✓ إجابة صحيحة!';
+                document.getElementById('feedback').className = 'feedback correct';
+                if (!userAnswers[currentQuestionIndex]) {
+                    score++;
+                    document.getElementById('score').textContent = score;
+                }
+            } else {
+                element.classList.add('incorrect');
+                document.getElementById('feedback').textContent = '✗ إجابة خاطئة!';
+                document.getElementById('feedback').className = 'feedback incorrect';
+                highlightCorrectAnswer(question);
+            }
+            
+            userAnswers[currentQuestionIndex] = true;
+            document.getElementById('nextBtn').disabled = false;
+        }
+
+        function checkAnswer(index, question) {
+            if (question.type === "truefalse") {
+                return (index === 0 && question.correctAnswer === "true") || 
+                       (index === 1 && question.correctAnswer === "false");
+            } else {
+                return String.fromCharCode(65 + index) === question.correctAnswer;
+            }
+        }
+
+        function highlightCorrectAnswer(question) {
+            const options = document.querySelectorAll('.option');
+            if (question.type === "truefalse") {
+                const correctIndex = question.correctAnswer === "true" ? 0 : 1;
+                options[correctIndex].classList.add('correct');
+            } else {
+                const correctIndex = question.correctAnswer.charCodeAt(0) - 65;
+                options[correctIndex].classList.add('correct');
+            }
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            
+            if (currentQuestionIndex < questions.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function updateProgressBar() {
+            const progress = ((currentQuestionIndex) / questions.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        function showResults() {
+            document.getElementById('quizScreen').style.display = 'none';
+            document.getElementById('resultScreen').style.display = 'block';
+            
+            document.getElementById('finalScore').textContent = score + '/20';
+            
+            const percentage = Math.round((score / questions.length) * 100);
+            document.getElementById('percentage').textContent = percentage + '%';
+            document.getElementById('correctAnswers').textContent = score;
+            document.getElementById('wrongAnswers').textContent = questions.length - score;
+            
+            let message = '';
+            let iconClass = '';
+            
+            if (percentage >= 90) {
+                message = 'ممتاز! أداء رائع ومتميز';
+                iconClass = 'fa-trophy';
+            } else if (percentage >= 75) {
+                message = 'جيد جداً! لديك معرفة قوية بالحقوق';
+                iconClass = 'fa-medal';
+            } else if (percentage >= 60) {
+                message = 'جيد! استمر في المذاكرة';
+                iconClass = 'fa-star';
+            } else {
+                message = 'حاول مرة أخرى! المذاكرة ستفيدك';
+                iconClass = 'fa-book';
+            }
+            
+            document.getElementById('resultMessage').textContent = message;
+            document.getElementById('resultIcon').className = 'fas ' + iconClass;
+        }
+
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            userAnswers = [];
+            
+            document.getElementById('score').textContent = '0';
+            document.getElementById('resultScreen').style.display = 'none';
+            document.getElementById('startScreen').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
